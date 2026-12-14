@@ -75,9 +75,8 @@ class _WindowTopBarAreaState extends State<WindowTopBarArea> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'AuroraTun',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: colors.onSurface,
-                    ),
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(color: colors.onSurface),
                   ),
                 ),
               ),
@@ -146,9 +145,7 @@ class _WindowButtonState extends State<_WindowButton> {
     if (!_hovered && !_pressed) {
       background = Colors.transparent;
     } else if (widget.isDestructive) {
-      background = _pressed
-          ? const Color(0xFFB4271B)
-          : const Color(0xFFC42B1C);
+      background = _pressed ? const Color(0xFFB4271B) : const Color(0xFFC42B1C);
     } else {
       background = colors.onSurface.withValues(alpha: _pressed ? 0.12 : 0.08);
     }

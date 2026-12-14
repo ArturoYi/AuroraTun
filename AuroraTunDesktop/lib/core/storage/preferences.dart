@@ -8,8 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 abstract final class PreferenceKeys {
   static const themeMode = 'settings.theme_mode';
   static const locale = 'settings.locale';
+  static const sidebarCollapsed = 'settings.sidebar_collapsed';
 
-  static const Set<String> all = {themeMode, locale};
+  static const Set<String> all = {themeMode, locale, sidebarCollapsed};
 }
 
 /// 异步加载 [SharedPreferencesWithCache]，由启动流程（`BootstrapModel`）等待其完成。
