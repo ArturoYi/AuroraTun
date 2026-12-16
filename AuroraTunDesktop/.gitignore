@@ -47,5 +47,14 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
+# ObjectBox native library downloaded for local unit tests
+/lib/libobjectbox.dylib
+/lib/libobjectbox.so
+/lib/objectbox.dll
+/lib/objectbox.lib
+/lib64/
+/download/
+download-libobjectbox.*
+
 # FVM (Flutter Version Management) - SDK cache, not source
 .fvm/

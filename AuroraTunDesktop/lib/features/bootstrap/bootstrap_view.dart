@@ -1,4 +1,5 @@
 import 'package:aurora_tun_desktop/app.dart';
+import 'package:aurora_tun_desktop/core/theme/app_theme.dart';
 import 'package:aurora_tun_desktop/features/bootstrap/bootstrap_viewmodel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,12 +12,31 @@ class AppBootstrap extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return switch (ref.watch(bootstrapViewModelProvider)) {
       AsyncData() => const MyApp(),
-      AsyncError(:final error) => RetryWidget(
-        error: error,
-        onRetry: ref.read(bootstrapViewModelProvider.notifier).retry,
+      AsyncError(:final error) => _BootstrapShell(
+        child: RetryWidget(
+          error: error,
+          onRetry: ref.read(bootstrapViewModelProvider.notifier).retry,
+        ),
       ),
-      _ => const SplashPage(),
+      _ => const _BootstrapShell(child: SplashPage()),
     };
+  }
+}
+
+/// 启动页和失败页还没有 [MyApp]，需要自己提供文字方向和 Material。
+class _BootstrapShell extends StatelessWidget {
+  const _BootstrapShell({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      home: Scaffold(body: child),
+    );
   }
 }
 
@@ -40,12 +60,19 @@ class RetryWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        children: [
-          Text(error.toString()),
-          ElevatedButton(onPressed: onRetry, child: const Text('重试')),
-        ],
+    return SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(error.toString()),
+              const SizedBox(height: 16),
+              ElevatedButton(onPressed: onRetry, child: const Text('重试')),
+            ],
+          ),
+        ),
       ),
     );
   }

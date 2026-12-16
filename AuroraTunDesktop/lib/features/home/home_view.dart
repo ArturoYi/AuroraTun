@@ -12,11 +12,9 @@ class HomeView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(homeViewModelProvider);
-    return Container(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(24, 24 + WindowTopBarArea.height, 24, 24),
-        child: Text('首页', style: Theme.of(context).textTheme.headlineSmall),
-      ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(24, 24 + WindowTopBarArea.height, 24, 24),
+      child: Text('首页', style: Theme.of(context).textTheme.headlineSmall),
     );
   }
 }

@@ -13,12 +13,7 @@ class SettingsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(settingsViewModelProvider);
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        24,
-        24 + WindowTopBarArea.height,
-        24,
-        24,
-      ),
+      padding: EdgeInsets.fromLTRB(24, 24 + WindowTopBarArea.height, 24, 24),
       child: Text('设置', style: Theme.of(context).textTheme.headlineSmall),
     );
   }

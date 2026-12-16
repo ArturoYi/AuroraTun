@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 所有持久化键的唯一来源。
+/// 所有 SharedPreferences 键的唯一来源。
+///
+/// 仅用于主题、语言、侧边栏等轻量偏好。结构化业务数据请使用
+/// `lib/core/storage/objectbox` 中的 ObjectBox 存储。
 ///
 /// 新增键必须登记在这里：[all] 同时作为缓存的 allowList，
 /// 未登记的键读写会抛出 [ArgumentError]。

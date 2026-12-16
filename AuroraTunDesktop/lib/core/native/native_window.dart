@@ -1,8 +1,8 @@
-import 'dart:io' show Platform;
 import 'dart:ui' show Size, VoidCallback;
 
+import 'package:aurora_tun_desktop/core/native/window_chrome_bar.dart';
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart'
     show WidgetsBinding, WidgetsFlutterBinding;
 import 'package:nativeapi_flutter/nativeapi_flutter.dart';
@@ -13,6 +13,7 @@ export 'package:nativeapi_flutter/nativeapi_flutter.dart'
 /// 桌面窗口操作的封装层。
 ///
 /// 业务代码只依赖这里，不直接引用 `nativeapi_flutter`。
+/// 平台差异见 [WindowChromeBar] 的各平台实现。
 /// 非桌面平台（Web / 移动端）调用会被安全忽略。
 class NativeWindow {
   const NativeWindow._();
@@ -20,136 +21,40 @@ class NativeWindow {
   /// 默认窗口最小尺寸，可在启动时覆盖。
   static const Size defaultMinimumSize = Size(960, 640);
 
+  /// 当前平台的窗口外观实现；非桌面平台为 `null`。
+  static WindowChromeBar? get chrome {
+    if (kIsWeb) return null;
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.macOS => const MacosWindowChrome(),
+      // Linux 暂沿用 Windows 的自绘按钮方案
+      TargetPlatform.windows ||
+      TargetPlatform.linux => const WindowsWindowChrome(),
+      _ => null,
+    };
+  }
+
   /// 当前平台是否支持原生窗口操作。
-  static bool get isSupported =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.macOS ||
-          defaultTargetPlatform == TargetPlatform.windows ||
-          defaultTargetPlatform == TargetPlatform.linux);
+  static bool get isSupported => chrome != null;
 
-  /// macOS 保留系统红绿灯按钮，其余平台由应用自绘窗口按钮。
+  /// 是否保留系统窗口控制按钮（macOS 红绿灯）。
   static bool get usesNativeControlButtons =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+      chrome?.usesNativeControlButtons ?? false;
 
-  /// Windows / Linux 隐藏系统窗口按钮，改由标题栏自绘。
+  /// 是否由标题栏自绘窗口控制按钮（Windows / Linux）。
   static bool get usesCustomControlButtons =>
-      isSupported && !usesNativeControlButtons;
-
-  /// macOS Big Sur+ 标准标题栏高度，单位 pt。
-  static const double macTitleBarHeight = 28;
-
-  /// Windows 11 窗口控制按钮所在标题栏高度，单位 px。
-  static const double windows11TitleBarHeight = 32;
-
-  /// Windows 10 窗口控制按钮所在标题栏高度，单位 px。
-  static const double windows10TitleBarHeight = 28;
-
-  /// Windows 11 起始内部版本号。
-  static const int windows11MinBuild = 22000;
+      chrome?.usesNativeControlButtons == false;
 
   /// 自定义标题栏高度，按当前平台窗口控制按钮所在标题栏高度适配。
-  static double get titleBarHeight => resolveTitleBarHeight(
-    platform: defaultTargetPlatform,
-    windowsBuildNumber: defaultTargetPlatform == TargetPlatform.windows
-        ? windowsBuildNumber
-        : null,
-    windowsVersion: defaultTargetPlatform == TargetPlatform.windows
-        ? windowsVersionLabel
-        : null,
-  );
-
-  /// 按平台与 Windows 版本解析标题栏高度。
-  @visibleForTesting
-  static double resolveTitleBarHeight({
-    required TargetPlatform platform,
-    int? windowsBuildNumber,
-    String? windowsVersion,
-  }) {
-    switch (platform) {
-      case TargetPlatform.macOS:
-        return macTitleBarHeight;
-      case TargetPlatform.windows:
-        return isWindows11(
-              buildNumber: windowsBuildNumber,
-              version: windowsVersion,
-            )
-            ? windows11TitleBarHeight
-            : windows10TitleBarHeight;
-      default:
-        return windows11TitleBarHeight;
-    }
-  }
-
-  /// 判断当前 Windows 是否为 Windows 11 或更新版本。
-  @visibleForTesting
-  static bool isWindows11({int? buildNumber, String? version}) {
-    if (buildNumber != null) {
-      return buildNumber >= windows11MinBuild;
-    }
-    final label = version?.toLowerCase() ?? '';
-    if (label.contains('windows 11')) return true;
-    if (label.contains('windows 10')) return false;
-    // 无法识别版本时按 Windows 11 处理，避免标题栏偏矮。
-    return true;
-  }
-
-  /// 当前 Windows 内部版本号；非 Windows 或读取失败时为 `null`。
-  static int? get windowsBuildNumber {
-    if (kIsWeb || !Platform.isWindows) return null;
-    return _cachedWindowsBuildNumber ??= _readWindowsBuildNumber();
-  }
-
-  /// 当前 Windows 版本描述，用于版本号读取失败时的兜底判断。
-  static String? get windowsVersionLabel {
-    if (kIsWeb || !Platform.isWindows) return null;
-    try {
-      return Platform.operatingSystemVersion;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  static int? _cachedWindowsBuildNumber;
-
-  static int? _readWindowsBuildNumber() {
-    try {
-      final nativeVersion = DeviceInfo.instance.getOsVersion();
-      final nativeBuild = parseWindowsBuildNumber(nativeVersion);
-      if (nativeBuild != null) return nativeBuild;
-    } catch (_) {}
-    try {
-      return parseWindowsBuildNumber(Platform.operatingSystemVersion);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// 从 Windows 版本字符串中解析内部版本号。
-  ///
-  /// 支持 `10.0.22631` 与 `"Windows 11 Pro" 10.0 (Build 22631)` 两种格式。
-  @visibleForTesting
-  static int? parseWindowsBuildNumber(String? version) {
-    if (version == null || version.isEmpty) return null;
-    final buildMatch = RegExp(
-      r'Build\s+(\d+)',
-      caseSensitive: false,
-    ).firstMatch(version);
-    if (buildMatch != null) {
-      return int.tryParse(buildMatch.group(1)!);
-    }
-    final parts = version.split('.');
-    if (parts.length >= 3) {
-      return int.tryParse(parts[2].split(RegExp(r'[^0-9]')).first);
-    }
-    return null;
-  }
+  static double get titleBarHeight =>
+      chrome?.titleBarHeight ?? WindowsWindowChrome.windows11TitleBarHeight;
 
   /// 初始化窗口约束。
   ///
   /// 应在 [WidgetsFlutterBinding.ensureInitialized] 之后、[runApp] 之前调用。
   /// 窗口在首帧后才可用，因此实际设置放到首帧回调中执行。
   static void initialize({Size minimumSize = defaultMinimumSize}) {
-    if (!isSupported) return;
+    final chrome = NativeWindow.chrome;
+    if (chrome == null) return;
 
     // 触发 native runtime 初始化（Windows 上需要构造 Application 单例）。
     Application.instance.isRunning();
@@ -157,13 +62,8 @@ class NativeWindow {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final window = current;
       if (window == null) return;
-      // 设置窗口最小尺寸
       window.minimumSize = minimumSize.toNative();
-      // 隐藏系统标题栏，改用应用内自定义标题栏
-      window.titleBarStyle = TitleBarStyle.hidden;
-      // 必须在设置 titleBarStyle 之后，否则会被重置
-      // macOS 重新显示红绿灯；Windows 保持系统按钮隐藏
-      window.isWindowControlButtonsVisible = usesNativeControlButtons;
+      chrome.configure(window);
     });
   }
 

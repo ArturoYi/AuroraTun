@@ -1,0 +1,192 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:7713906887221282566",
+      "lastPropertyId": "3:8665264910893920267",
+      "name": "StoreMeta",
+      "properties": [
+        {
+          "id": "1:7549807667176534603",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:272783310241839789",
+          "name": "schemaVersion",
+          "type": 6
+        },
+        {
+          "id": "3:8665264910893920267",
+          "name": "updatedAt",
+          "type": 10
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "2:6317661619859375580",
+      "lastPropertyId": "2:1465631361658099512",
+      "name": "UserSetting",
+      "properties": [
+        {
+          "id": "1:4664155520602228815",
+          "name": "id",
+          "type": 6,
+          "flags": 129
+        },
+        {
+          "id": "2:1465631361658099512",
+          "name": "folders",
+          "type": 30
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "3:4397889914955993630",
+      "lastPropertyId": "24:3634350685525955787",
+      "name": "MusicCache",
+      "properties": [
+        {
+          "id": "1:2781942771627141364",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:6657018083980168831",
+          "name": "pathKey",
+          "indexId": "1:505307034449775862",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:15226108742642110",
+          "name": "path",
+          "type": 9
+        },
+        {
+          "id": "4:474859004815844906",
+          "name": "title",
+          "type": 9
+        },
+        {
+          "id": "5:8941491514704364380",
+          "name": "artist",
+          "type": 9
+        },
+        {
+          "id": "6:4762980406564406717",
+          "name": "albumArtist",
+          "type": 9
+        },
+        {
+          "id": "7:1245930367306588896",
+          "name": "album",
+          "type": 9
+        },
+        {
+          "id": "8:2906465836100180796",
+          "name": "genre",
+          "type": 9
+        },
+        {
+          "id": "9:6864941546558372291",
+          "name": "year",
+          "type": 6
+        },
+        {
+          "id": "10:8879517065839328311",
+          "name": "discNumber",
+          "type": 6
+        },
+        {
+          "id": "11:1629413415184609015",
+          "name": "discTotal",
+          "type": 6
+        },
+        {
+          "id": "12:7837055348974522799",
+          "name": "trackNumber",
+          "type": 6
+        },
+        {
+          "id": "13:7633387035337108171",
+          "name": "trackTotal",
+          "type": 6
+        },
+        {
+          "id": "14:5314384730705258239",
+          "name": "comment",
+          "type": 9
+        },
+        {
+          "id": "15:4663531053970006496",
+          "name": "duration",
+          "type": 8
+        },
+        {
+          "id": "16:1422953579044368152",
+          "name": "bitrate",
+          "type": 6
+        },
+        {
+          "id": "17:1360338995949493820",
+          "name": "sampleRate",
+          "type": 6
+        },
+        {
+          "id": "18:2930344891447155265",
+          "name": "bitDepth",
+          "type": 6
+        },
+        {
+          "id": "19:6751922447226298417",
+          "name": "channels",
+          "type": 6
+        },
+        {
+          "id": "20:439274293434416707",
+          "name": "format",
+          "type": 9
+        },
+        {
+          "id": "21:7015414559104880089",
+          "name": "trackGain",
+          "type": 8
+        },
+        {
+          "id": "22:2600104053936248207",
+          "name": "trackPeak",
+          "type": 8
+        },
+        {
+          "id": "23:2692134421766407535",
+          "name": "albumGain",
+          "type": 8
+        },
+        {
+          "id": "24:3634350685525955787",
+          "name": "albumPeak",
+          "type": 8
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "lastEntityId": "3:4397889914955993630",
+  "lastIndexId": "1:505307034449775862",
+  "lastRelationId": "0:0",
+  "lastSequenceId": "0:0",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 5,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}

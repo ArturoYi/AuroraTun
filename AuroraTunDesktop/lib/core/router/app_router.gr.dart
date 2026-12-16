@@ -27,6 +27,22 @@ class AppShellViewRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [FolderView]
+class FolderViewRoute extends PageRouteInfo<void> {
+  const FolderViewRoute({List<PageRouteInfo>? children})
+    : super(FolderViewRoute.name, initialChildren: children);
+
+  static const String name = 'FolderViewRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const FolderView();
+    },
+  );
+}
+
+/// generated route for
 /// [HomeView]
 class HomeViewRoute extends PageRouteInfo<void> {
   const HomeViewRoute({List<PageRouteInfo>? children})
@@ -38,6 +54,22 @@ class HomeViewRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const HomeView();
+    },
+  );
+}
+
+/// generated route for
+/// [MusicView]
+class MusicViewRoute extends PageRouteInfo<void> {
+  const MusicViewRoute({List<PageRouteInfo>? children})
+    : super(MusicViewRoute.name, initialChildren: children);
+
+  static const String name = 'MusicViewRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const MusicView();
     },
   );
 }

@@ -1,5 +1,6 @@
 import 'package:aurora_tun_desktop/core/router/app_router.dart';
 import 'package:aurora_tun_desktop/core/settings/sidebar_provider.dart';
+import 'package:aurora_tun_desktop/features/shell/top_bar/window_title.dart';
 import 'package:aurora_tun_desktop/features/shell/top_bar_area.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,12 +12,17 @@ class AppShellView extends StatelessWidget {
   const AppShellView({super.key});
 
   static const sidebarKey = Key('app-shell-sidebar');
-  static const sidebarToggleKey = Key('app-shell-sidebar-toggle');
+  static const sidebarToggleKey = WindowTitle.sidebarToggleKey;
 
   @override
   Widget build(BuildContext context) {
     return AutoTabsRouter(
-      routes: const [HomeViewRoute(), SettingsViewRoute()],
+      routes: const [
+        HomeViewRoute(),
+        MusicViewRoute(),
+        FolderViewRoute(),
+        SettingsViewRoute(),
+      ],
       builder: (context, child) {
         final tabsRouter = AutoTabsRouter.of(context);
         return Scaffold(
@@ -30,11 +36,11 @@ class AppShellView extends StatelessWidget {
                     selectedIndex: tabsRouter.activeIndex,
                     onSelected: tabsRouter.setActiveIndex,
                   ),
-                  VerticalDivider(
-                    width: 1,
-                    thickness: 1,
-                    color: Theme.of(context).colorScheme.outlineVariant,
-                  ),
+                  // VerticalDivider(
+                  //   width: 1,
+                  //   thickness: 1,
+                  //   color: Theme.of(context).colorScheme.outlineVariant,
+                  // ),
                   Expanded(child: child),
                 ],
               ),
@@ -73,6 +79,16 @@ class _AppSidebar extends ConsumerWidget {
       selectedIcon: Icons.home,
     ),
     _SidebarItem(
+      label: '音乐',
+      icon: Icons.music_note_outlined,
+      selectedIcon: Icons.music_note,
+    ),
+    _SidebarItem(
+      label: '文件',
+      icon: Icons.folder_outlined,
+      selectedIcon: Icons.folder,
+    ),
+    _SidebarItem(
       label: '设置',
       icon: Icons.settings_outlined,
       selectedIcon: Icons.settings,
@@ -95,25 +111,6 @@ class _AppSidebar extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                mainAxisAlignment: collapsed
-                    ? MainAxisAlignment.center
-                    : MainAxisAlignment.end,
-                children: [
-                  IconButton(
-                    key: AppShellView.sidebarToggleKey,
-                    tooltip: collapsed ? '展开侧边栏' : '收起侧边栏',
-                    color: colors.onSurfaceVariant,
-                    icon: Icon(
-                      collapsed ? Icons.chevron_right : Icons.chevron_left,
-                      size: 20,
-                    ),
-                    onPressed: () =>
-                        ref.read(sidebarCollapsedProvider.notifier).toggle(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
               for (var index = 0; index < _items.length; index++)
                 _SidebarTile(
                   item: _items[index],
@@ -161,9 +158,7 @@ class _SidebarTile extends StatelessWidget {
     final tile = Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: selected
-            ? colors.primary.withValues(alpha: 0.12)
-            : Colors.transparent,
+        color: selected ? colors.primaryContainer : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
           onTap: onTap,
